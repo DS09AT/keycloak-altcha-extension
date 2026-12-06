@@ -8,7 +8,7 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) and report security prob
 
 - Open pull requests against `develop`.
 - Maintainers merge `develop` into `main` through a pull request.
-- On `main`, release-please opens a release pull request that updates `CHANGELOG.md` and the version. Because GitHub starts no workflow for pull requests opened by release-please, a maintainer starts CI once by hand before merging: **Actions > CI > Run workflow** on the branch `release-please--branches--main`. Merging the release pull request creates the release. Afterwards `main` is merged back into `develop`.
+- On `main`, release-please opens a release pull request that updates `CHANGELOG.md` and the version. Because GitHub starts no workflow for pull requests opened by release-please, a maintainer starts CI once by hand before merging: **Actions > CI > Run workflow** on the branch `release-please--branches--main--components--keycloak-altcha-extension`. Merging the release pull request creates the release. Afterwards `main` is merged back into `develop`.
 - Dependabot opens security updates only. Updates of components shipped in the JAR are committed as `fix`, so merging one leads to a release pull request. Updates of test and CI dependencies use `chore` and do not.
 
 ## Commit messages

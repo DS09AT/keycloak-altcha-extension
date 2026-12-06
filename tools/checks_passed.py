@@ -11,7 +11,8 @@ import sys
 
 from git_range import field
 
-RELEASE_BRANCH = "release-please--branches--main"
+# release-please names its branch after the target branch and the package.
+RELEASE_BRANCH = "release-please--branches--main--components--keycloak-altcha-extension"
 RELEASE_AUTHOR = "github-actions[bot]"
 RELEASE_SUBJECT = re.compile(r"^chore\(main\): release \d+\.\d+\.\d+$")
 ALWAYS = ("build", "integration")

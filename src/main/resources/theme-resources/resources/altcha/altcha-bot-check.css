@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The visible widget takes the width of the form and keeps the theme's spacing to the submit button. The
+   checkbox meets the 24 by 24 pixel minimum target size of WCAG 2.2 (success criterion 2.5.8). */
+altcha-widget {
+    display: block;
+    margin-block-end: 1rem;
+    --altcha-max-width: 100%;
+    --altcha-checkbox-size: 24px;
+}
+
+/* The status text already says that the check runs, so the spinner may stand still. */
+@media (prefers-reduced-motion: reduce) {
+    altcha-widget *,
+    .altcha-popover * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

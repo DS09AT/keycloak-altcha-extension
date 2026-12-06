@@ -1,0 +1,9 @@
+{
+  "name": "keycloak-altcha-widget",
+  "private": true,
+  "description": "Pinned ALTCHA widget build that the provider JAR serves from theme-resources.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "altcha": "3.8.0"
+  }
+}

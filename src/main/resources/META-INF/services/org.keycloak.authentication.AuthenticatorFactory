@@ -1,0 +1,5 @@
+io.github.ds09at.keycloak.altcha.BotCheckUsernamePasswordFormFactory
+io.github.ds09at.keycloak.altcha.BotCheckUsernameFormFactory
+io.github.ds09at.keycloak.altcha.BotCheckPasswordFormFactory
+io.github.ds09at.keycloak.altcha.BotCheckIdpUsernamePasswordFormFactory
+io.github.ds09at.keycloak.altcha.BotCheckResetChooseUserFactory

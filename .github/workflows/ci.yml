@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  pull_request:
+  # Only main: a push run on a pull request's head commit would report "checks passed" without the
+  # pull-request-only jobs.
+  push:
+    branches: [main]
+  # Pull requests opened with GITHUB_TOKEN (release-please) start no workflow; a manual run on the
+  # release branch reports the required check on its head commit.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build, unit tests and quality gates
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Install widget
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix widget
+      - name: Audit npm dependencies
+        run: |
+          npm audit --audit-level=low --prefix widget
+          npm audit --audit-level=low --prefix src/it/browser
+      - name: SPDX headers
+        run: python3 tools/spdx_check.py
+      - name: Tool tests
+        run: python3 -m unittest discover -s tools
+      - name: Release configuration
+        run: python3 tools/release_check.py
+      - name: Build with coverage and complexity gates
+        run: ./mvnw -B -ntp --strict-checksums verify
+      - name: CRAP gate
+        run: python3 tools/crap.py
+      - name: Add the widget to the SBOM
+        run: python3 tools/sbom_merge.py target/bom.json widget/package-lock.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: provider
+          path: |
+            target/keycloak-altcha-extension-*.jar
+            !target/original-*.jar
+            target/bom.json
+          if-no-files-found: error
+          retention-days: 7
+
+  integration:
+    name: Integration tests against Keycloak
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Install widget
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix widget
+      - name: Integration tests
+        run: ./mvnw -B -ntp --strict-checksums verify -Dit -Djacoco.skip=true
+      - name: Browser test under a strict Content-Security-Policy
+        run: python3 tools/browser_test.py
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          comment-summary-in-pr: never
+
+  dco:
+    name: DCO sign-off
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Check Signed-off-by trailers
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/dco_check.py "$BASE_SHA" "$HEAD_SHA"
+
+  commits:
+    name: Conventional Commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Check commit subjects
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/commit_check.py "$BASE_SHA" "$HEAD_SHA"
+
+  checks-passed:
+    name: checks passed
+    if: always()
+    needs: [build, integration, dependency-review, dco, commits]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require every job to succeed
+        env:
+          RESULT_BUILD: ${{ needs.build.result }}
+          RESULT_INTEGRATION: ${{ needs.integration.result }}
+          RESULT_DEPENDENCY_REVIEW: ${{ needs.dependency-review.result }}
+          RESULT_DCO: ${{ needs.dco.result }}
+          RESULT_COMMITS: ${{ needs.commits.result }}
+        run: python3 tools/checks_passed.py

@@ -1,0 +1,41 @@
+version: 2
+updates:
+  # Components shipped in the JAR: "fix" makes release-please publish a security update.
+  - package-ecosystem: "maven"
+    directory: "/"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 0
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "fix"
+      prefix-development: "chore"
+  - package-ecosystem: "npm"
+    directory: "/widget"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 0
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "fix"
+      prefix-development: "chore"
+  - package-ecosystem: "npm"
+    directory: "/src/it/browser"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 0
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 0
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore"

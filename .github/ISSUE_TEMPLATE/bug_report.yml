@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not report security vulnerabilities here. Use the private reporting described in SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      placeholder: x.y.z
+    validations:
+      required: true
+  - type: input
+    id: keycloak
+    attributes:
+      label: Keycloak version
+      placeholder: x.y.z
+    validations:
+      required: true
+  - type: dropdown
+    id: flow
+    attributes:
+      label: Affected form
+      multiple: true
+      options:
+        - Login (username and password, passkey)
+        - Identity-first login
+        - First broker login
+        - Password reset
+        - Registration
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the flow setup and the step settings. Remove secrets, hostnames and personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines or event details
+      description: For example the bot_check event details. Remove secrets and personal data.
+      render: text

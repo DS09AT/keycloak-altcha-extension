@@ -1,0 +1,11 @@
+{
+  "name": "keycloak-altcha-browser-test",
+  "private": true,
+  "type": "module",
+  "description": "Browser test of the real widget under a strict Content-Security-Policy, and the generator of the Argon2id reference vectors.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "playwright": "1.65.2",
+    "hash-wasm": "4.13.0"
+  }
+}

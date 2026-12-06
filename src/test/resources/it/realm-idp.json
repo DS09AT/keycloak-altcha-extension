@@ -1,0 +1,26 @@
+{
+  "realm": "idp",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "broker",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "it-broker-client-secret",
+      "standardFlowEnabled": true,
+      "redirectUris": ["*"],
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "user-a",
+      "enabled": true,
+      "email": "user-a@example.test",
+      "emailVerified": true,
+      "firstName": "User",
+      "lastName": "A",
+      "credentials": [{"type": "password", "value": "Idp-pass-1", "temporary": false}]
+    }
+  ]
+}

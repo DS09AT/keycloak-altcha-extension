@@ -146,6 +146,8 @@ The scripts are same-origin and work under `script-src 'self'; worker-src 'self'
 
 Override the texts per realm under **Realm settings > Localization**.
 
+The administration-console labels and help use `altcha<Setting>Label` and `altcha<Setting>Help`, where `<Setting>` is the [setting key](#settings) with its first letter capitalized. For example, `monitorUntil` uses `altchaMonitorUntilLabel` and `altchaMonitorUntilHelp`.
+
 | Key | Shown when |
 |---|---|
 | `altchaRejected` | the form comes back because the check failed |
